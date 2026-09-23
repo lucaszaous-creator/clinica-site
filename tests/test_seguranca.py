@@ -12,6 +12,7 @@ class SegurancaTests(unittest.TestCase):
     def test_hash_da_inicializacao_corresponde_a_csp_do_nginx(self):
         nginx=(construir.RAIZ/'infra/nginx.conf').read_text(encoding='utf-8')
         self.assertEqual(2, nginx.count(f"'{analytics.HASH_CSP}'"))
+        self.assertIn('https://www.googleadservices.com', nginx)
         self.assertNotIn("'unsafe-inline'", nginx)
         self.assertNotIn("'unsafe-eval'", nginx)
 

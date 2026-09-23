@@ -23,8 +23,8 @@ def pedir(path,status=200,method='GET',host=None):
     for diretiva in ('default-src','script-src-attr','object-src','base-uri','form-action','frame-ancestors'):
         assert csp.get(diretiva)==["'none'"],(path,'CSP enfraquecida',diretiva)
     for diretiva in ('script-src', 'script-src-elem'):
-        assert csp.get(diretiva)==[f"'{analytics.HASH_CSP}'", 'https://www.googletagmanager.com/gtag/js'], (path,diretiva)
-    assert csp.get('connect-src')==['https://*.google-analytics.com','https://*.analytics.google.com','https://www.googletagmanager.com'],path
+        assert csp.get(diretiva)==[f"'{analytics.HASH_CSP}'", 'https://www.googletagmanager.com/gtag/js', 'https://www.googleadservices.com', 'https://www.google.com'], (path,diretiva)
+    assert csp.get('connect-src')==['https://*.google-analytics.com','https://*.analytics.google.com','https://www.googletagmanager.com','https://www.googleadservices.com','https://googleads.g.doubleclick.net','https://pagead2.googlesyndication.com','https://www.google.com','https://www.google.com.br','https://ad.doubleclick.net'],path
     assert resposta.headers['X-Content-Type-Options']=='nosniff'
     assert 'noindex' not in resposta.headers.get('X-Robots-Tag','').lower()
     return resposta

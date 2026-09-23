@@ -77,13 +77,27 @@ try {
  const scripts=await teste.locator('script:not([type="application/ld+json"])').evaluateAll(nos=>nos.map(n=>({src:n.src,texto:n.textContent})));
  conferir(scripts.length===2 && scripts[0].src===TAG_URL,'Tags Analytics divergentes ou duplicadas');
  const hash=createHash('sha256').update(scripts[1].texto).digest('base64');
- for(const nome of ['script-src','script-src-elem']) conferir(diretivas.get(nome)===`'sha256-${hash}' https://www.googletagmanager.com/gtag/js`,`${nome} divergente`);
+ for(const nome of ['script-src','script-src-elem']) conferir(diretivas.get(nome)===`'sha256-${hash}' https://www.googletagmanager.com/gtag/js https://www.googleadservices.com https://www.google.com`,`${nome} divergente`);
  await teste.waitForFunction(()=>window.__tagAnalyticsCarregada===true);
  const fila=await teste.evaluate(()=>window.dataLayer.map(item=>Array.from(item)));
- conferir(fila.length===2 && fila[0][0]==='js' && fila[1][0]==='config' && fila[1][1]==='G-J1MTJLNVRS','Inicialização Analytics bloqueada ou ID divergente');
+ conferir(fila.length===4 && fila[0][0]==='set' && fila[0][1]==='allow_ad_personalization_signals' && fila[0][2]===false && fila[1][0]==='js' && fila[2][0]==='config' && fila[2][1]==='G-J1MTJLNVRS' && fila[3][0]==='config' && fila[3][1]==='AW-18453315168' && fila[3][2].send_page_view===false,'Inicialização Analytics/Ads bloqueada ou ID divergente');
  const coleta=await teste.evaluate(async()=> (await fetch('https://www.google-analytics.com/g/collect?tid=G-J1MTJLNVRS')).status);
  conferir(coleta===204,'CSP bloqueou a coleta Analytics simulada');
- resultado.seguranca.analytics={id:fila[1][1],carregador:true,coletaSimulada:coleta};
+ const coletaAds=await teste.evaluate(async()=> (await fetch('https://www.googleadservices.com/pagead/conversion/18453315168/')).status);
+ conferir(coletaAds===204,'CSP bloqueou a coleta Ads simulada');
+ resultado.seguranca.analytics={id:fila[2][1],carregador:true,coletaSimulada:coleta};
+ const contatos=await teste.evaluate(()=>{
+  const whatsapp=document.createElement('a');whatsapp.href='https://wa.me/5522999999999';document.body.append(whatsapp);
+  const cliqueWhatsapp=new MouseEvent('click',{bubbles:true,cancelable:true,button:0});
+  whatsapp.dispatchEvent(cliqueWhatsapp);
+  const telefone=document.createElement('a');telefone.href='tel:+5522999999999';document.body.append(telefone);
+  const cliqueTelefone=new MouseEvent('click',{bubbles:true,cancelable:true,button:0});
+  telefone.dispatchEvent(cliqueTelefone);
+  const eventos=window.dataLayer.slice(4).map(item=>Array.from(item));
+  whatsapp.remove();telefone.remove();
+  return {eventos,whatsappCancelado:cliqueWhatsapp.defaultPrevented,telefoneCancelado:cliqueTelefone.defaultPrevented};
+ });
+ conferir(contatos.eventos.length===2 && contatos.eventos[0][0]==='event' && contatos.eventos[0][1]==='conversion' && contatos.eventos[0][2].send_to==='AW-18453315168/I92jCKvcwIIdEOD8nN9E' && contatos.eventos[1][2].send_to==='AW-18453315168/DjQDCMjkwIIdEOD8nN9E' && contatos.whatsappCancelado && !contatos.telefoneCancelado,'Eventos de contato ou navegação divergentes');
  resultado.seguranca.jsonld=await teste.locator('script[type="application/ld+json"]').evaluateAll(nos=>nos.map(n=>JSON.parse(n.textContent)['@type']));
  conferir(resultado.seguranca.jsonld.length>0,'Dados estruturados de SEO ausentes');
  await teste.evaluate(()=>{

@@ -317,3 +317,9 @@ button.acesso-rapido-item:hover{border-color:#a8b9ea;background:#f7f9ff}
 }
 @media(max-width:380px){dialog .valor-data-integral{display:block;margin-top:4px;color:#314766;font-size:1rem;font-weight:600;line-height:1.3}}
 @media(min-width:381px){dialog .valor-data-integral{display:none}}
+@media(max-width:420px){
+ .topbar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"marca sair" "menu menu" "navegacao navegacao"}
+ body.portal-autenticado .topbar #menu-areas{width:100%;justify-content:space-between}
+ .topbar>a{min-width:0}
+ .topbar img{width:132px;max-width:100%}
+}

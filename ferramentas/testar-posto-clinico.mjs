@@ -125,6 +125,7 @@ try{
   assert.equal(await page.getByRole('group',{name:'Atendimento presencial'}).isVisible(),true,'menu inclui coleta de termos habilitada');
   await page.evaluate(()=>document.documentElement.style.fontSize='200%');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'menu móvel cabe com fonte 200%');
+  assert.ok(await page.locator('.topbar img').evaluate(el=>el.getBoundingClientRect().width>=120),'marca permanece legível com fonte ampliada');
   await page.screenshot({path:'artifacts/menu-celular-fonte-ampliada.png',fullPage:true});
   await page.evaluate(()=>document.documentElement.style.fontSize='');
   await page.screenshot({path:'artifacts/menu-celular.png',fullPage:true});

@@ -363,3 +363,76 @@ button.acesso-rapido-item:hover{border-color:#a8b9ea;background:#f7f9ff}
 .fila-grupo .posto-linha{background:rgba(255,255,255,.85);padding-left:16px;padding-right:16px;border-radius:10px}
 .fila-grupo .posto-linha:hover{background:#fff}
 @media(max-width:600px){.fila-grupo{padding:14px 12px}.fila-grupo .posto-linha{padding:14px 12px}}
+
+/* Contexto clínico e ações: uma hierarquia clara em toda largura de tela. */
+body.portal-autenticado .paciente-cabecalho{position:relative;padding:22px 26px;margin-bottom:18px;border:1px solid #dbe4f0;border-radius:14px;background:#fff;box-shadow:0 2px 12px rgba(18,42,86,.035)}
+body.portal-autenticado .paciente-cabecalho::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;border-radius:14px 0 0 14px;background:#2144a5}
+body.portal-autenticado .paciente-cabecalho h1{max-width:65ch;margin:8px 0 5px;font-size:clamp(1.35rem,2vw,1.8rem);line-height:1.2;overflow-wrap:anywhere}
+body.portal-autenticado .paciente-cabecalho>p{color:#52647d}
+body.portal-autenticado .paciente-cabecalho>.acoes{margin-top:16px}
+body.portal-autenticado .paciente-cabecalho>button{margin-top:16px}
+.editor .abas{background:#f7f9fc;border-bottom-color:#dbe4f0}
+.editor .aba{font-weight:600;color:#475a77}
+.editor .aba[aria-selected="true"]{background:#fff;color:#173d9e}
+.editor .painel{background:#fff}
+.editor .ferramentas{padding:0 0 18px;margin-bottom:20px;border-bottom:1px solid #e5eaf3}
+.editor .campo>span{color:#253b5b}
+.editor .evolucao{border-color:#b9c9df;background:#fff;box-shadow:inset 0 1px 2px rgba(22,43,76,.03)}
+.editor .evolucao:focus{border-color:#355bc0;outline:3px solid #dce6ff;outline-offset:1px}
+.editor .rodape-editor{gap:16px;background:#f8fafc;border-top-color:#dce4ee}
+.editor .rodape-editor small{font-size:.8125rem;color:#405672}
+.efeito-salvar{margin:0;padding:12px 18px;border-top:1px solid #e1e8f1;background:#f3f7fd;color:#27476d;font-size:.8125rem;line-height:1.45}
+.editor[aria-busy="true"]{cursor:progress}
+button:disabled:not(.nav-item):not(.discreto){opacity:1;background:#e3e9f2;color:#3e506d;border-color:#cbd5e3;cursor:not-allowed}
+button.discreto:disabled{opacity:1;color:#596a80;cursor:not-allowed}
+
+/* Fila: etapa selecionada visível, sem cartões aninhados no celular. */
+.fila-filtros{display:flex;gap:8px;overflow-x:auto;padding:4px 1px 14px;margin:0 0 12px;scrollbar-width:thin}
+.fila-filtro{flex:none;min-height:42px;padding:9px 14px;border:1px solid #d6e0ef;border-radius:999px;background:#fff;color:#2f4766;font-size:.8125rem;white-space:nowrap}
+.fila-filtro:hover{background:#f2f6ff;border-color:#aabfe9}
+.fila-filtro[aria-pressed="true"]{background:#193d9d;border-color:#193d9d;color:#fff}
+.fila-grupo{background:#fff!important;box-shadow:none!important;border-top:1px solid #dfe6f0!important;border-right:1px solid #dfe6f0!important;border-bottom:1px solid #dfe6f0!important}
+.fila-grupo .posto-linha{background:transparent;border:0;border-top:1px solid #e6ebf3;border-radius:0}
+.fila-grupo .posto-linha:first-of-type{border-top:0}
+@media(max-width:600px){
+ body.portal-autenticado .paciente-cabecalho{padding:17px 18px}
+ body.portal-autenticado .paciente-cabecalho h1{font-size:1.375rem}
+ .editor .ferramentas{padding-bottom:14px;margin-bottom:16px}
+ .fila-resumo{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fila-grupo{padding:13px 14px;border-left-width:4px!important;border-radius:12px}
+ .fila-grupo h2{margin:0 0 4px;font-size:.9375rem}
+ .fila-grupo .posto-linha{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:13px 0;background:transparent}
+ .fila-grupo .posto-linha>button{width:100%;max-width:none}
+ .fila-infusao-item h3{font-size:1.0625rem}
+ .fila-filtros{margin-right:-16px;padding-right:16px}
+}
+
+/* Gestão de registros: busca, prévia e confirmação em uma única tarefa. */
+.gestao-painel{max-width:1040px}
+#gestao-busca{display:flex;align-items:end;gap:12px;padding-bottom:20px;border-bottom:1px solid #e2e9f2}
+#gestao-busca .campo{flex:1;margin:0}
+#gestao-busca button{flex:none}
+.gestao-ajuda{margin:18px 0;padding:13px 16px;border:1px solid #d7e3f4;border-radius:9px;background:#f5f8fe;color:#35506f;font-size:.875rem}
+.gestao-secao+.gestao-secao{margin-top:28px;padding-top:24px;border-top:1px solid #e2e9f2}
+.gestao-secao>p{margin:5px 0 12px}
+.gestao-linha{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:15px 0;border-bottom:1px solid #e6ebf2}
+.gestao-linha:last-child{border-bottom:0}
+.gestao-linha>div{display:grid;gap:3px;min-width:0}
+.gestao-linha strong{font-size:.9375rem;color:#223a5d}
+.gestao-linha small{font-size:.8125rem}
+.gestao-linha button{flex:none}
+.gestao-vazio{padding:22px 0;color:#52647d}
+.gestao-efeitos{padding-left:22px;margin:15px 0;line-height:1.7}
+.gestao-dados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
+.gestao-dados>div{padding:11px 13px;border:1px solid #e2e8f0;border-radius:8px;background:#f9fbfe}
+.gestao-dados dt{font-size:.75rem;color:#5a6b82}
+.gestao-dados dd{margin:3px 0 0;font-weight:700;color:#263b5b}
+#gestao-estornar,#gestao-cancelar{background:#a62e38;color:#fff}
+#gestao-estornar:hover,#gestao-cancelar:hover{background:#87232d}
+@media(max-width:600px){
+ #gestao-busca{display:grid;grid-template-columns:minmax(0,1fr)}
+ #gestao-busca button{width:100%}
+ .gestao-linha{align-items:stretch;flex-direction:column;gap:10px}
+ .gestao-linha button{width:100%}
+ .gestao-dados{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

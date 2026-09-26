@@ -126,6 +126,8 @@ try{
   await page.evaluate(()=>document.documentElement.style.fontSize='200%');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'menu móvel cabe com fonte 200%');
   assert.ok(await page.locator('.topbar img').evaluate(el=>el.getBoundingClientRect().width>=120),'marca permanece legível com fonte ampliada');
+  const violacoesMenu=(await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations.map(v=>({id:v.id,alvos:v.nodes.map(n=>n.target)}));
+  assert.deepEqual(violacoesMenu,[],'menu móvel aberto com fonte 200% não tem violação WCAG AA');
   await page.screenshot({path:'artifacts/menu-celular-fonte-ampliada.png',fullPage:true});
   await page.evaluate(()=>document.documentElement.style.fontSize='');
   await page.screenshot({path:'artifacts/menu-celular.png',fullPage:true});

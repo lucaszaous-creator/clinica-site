@@ -78,13 +78,36 @@ try{
   await page.goto(`http://127.0.0.1:${server.address().port}/profissional/`);await page.locator('#login').waitFor();await responsivo();await acessivel();
   await page.getByLabel('Usuário',{exact:true}).fill('profissional.ficticia');await page.getByLabel('Senha',{exact:true}).fill('senha-ficticia');await page.getByRole('button',{name:'Entrar no consultório'}).click();
   await page.getByRole('button',{name:'Atender'}).waitFor();await responsivo();await acessivel();
-  await mkdir('artifacts',{recursive:true});await page.setViewportSize({width:1440,height:900});await page.screenshot({path:'artifacts/agenda-clinica-desktop.png',fullPage:true});await page.setViewportSize({width:820,height:1180});
+  await mkdir('artifacts',{recursive:true});
+  await page.setViewportSize({width:820,height:900});await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  assert.ok(await page.locator('#data-agenda').evaluate(el=>el.getBoundingClientRect().width>=300),'filtro de data mostra o ano no tablet com fonte 200%');
+  assert.ok(await page.locator('.horario time').evaluate(el=>el.getBoundingClientRect().height<=parseFloat(getComputedStyle(el).fontSize)*1.6),'horário do agendamento não quebra no tablet');
+  await page.screenshot({path:'artifacts/agenda-data-ampliada-tablet.png'});
+  await page.setViewportSize({width:320,height:900});
+  assert.ok(await page.locator('.horario time').evaluate(el=>el.getBoundingClientRect().height<=parseFloat(getComputedStyle(el).fontSize)*1.6),'horário do agendamento não quebra no celular');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'agenda ampliada não excede a tela do celular');
+  await page.screenshot({path:'artifacts/agenda-ampliada-celular.png',fullPage:true});
+  await page.evaluate(()=>document.documentElement.style.fontSize='');
+  await page.setViewportSize({width:1440,height:900});await page.screenshot({path:'artifacts/agenda-clinica-desktop.png',fullPage:true});await page.setViewportSize({width:820,height:1180});
   assert.equal(await page.locator('img[src="x"]').count(),0,'Nome do paciente não vira HTML');
   await page.getByRole('button',{name:'Atender'}).click();await page.getByRole('button',{name:'Copiar última evolução'}).waitFor();
   await page.setViewportSize({width:1440,height:900});await page.screenshot({path:'artifacts/atendimento-clinico-desktop.png',fullPage:true});await page.setViewportSize({width:820,height:1180});
   await page.getByRole('button',{name:'Copiar última evolução'}).click();
   assert.equal(await page.locator('textarea[data-campo=textoEvolucao]').inputValue(),registro.historico[0].textoEvolucao);
-  await page.setViewportSize({width:320,height:900});await page.screenshot({path:'artifacts/evolucao-preenchida-celular.png',fullPage:true});await page.setViewportSize({width:820,height:1180});
+  await page.setViewportSize({width:320,height:900});
+  for(const fonte of ['', '200%']){
+    await page.evaluate(valor=>document.documentElement.style.fontSize=valor,fonte);
+    const abas=await page.locator('.editor [role="tab"]').evaluateAll(el=>el.map(aba=>({nome:aba.textContent.trim(),retangulo:aba.getBoundingClientRect().toJSON()})));
+    assert.deepEqual(abas.map(aba=>aba.nome),['Evolução','Histórico','Prescrições e documentos','Mapa corporal']);
+    assert.ok(abas.every(aba=>aba.retangulo.left>=-1&&aba.retangulo.right<=321),'todas as abas do atendimento cabem no celular'+(fonte?' com fonte 200%':''));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'abas não ampliam a largura da página');
+  }
+  await page.evaluate(()=>document.documentElement.style.fontSize='');
+  await page.screenshot({path:'artifacts/evolucao-preenchida-celular.png',fullPage:true});
+  await page.getByRole('tab',{name:'Mapa corporal',exact:true}).click();
+  assert.equal(await page.getByRole('tab',{name:'Mapa corporal',exact:true}).getAttribute('aria-selected'),'true');
+  await page.getByRole('tab',{name:'Evolução',exact:true}).click();
+  await page.setViewportSize({width:820,height:1180});
   await page.getByLabel('EVA antes, de zero a dez').fill('6');
   await page.getByLabel('EVA antes, de zero a dez').press('ArrowRight');
   assert.equal(await page.getByLabel('EVA antes, de zero a dez').evaluate(el=>document.activeElement===el),true);

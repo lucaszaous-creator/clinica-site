@@ -11,7 +11,7 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch(),context=await browser.newContext({viewport:{width:820,height:1180},hasTouch:true}),page=await context.newPage();
-let enfermagem=false,soGestao=false,modo='entrada',perder=true,bloquearEdicao=false,pendenteAntigo=null,rascunhoAntigo=false,consultasFila=0,ultimaEtapaFila=null,revisaoEnviada=null,liberarContextoAntigo=null;const erros=[],emissoes=[],checagens=[];
+let enfermagem=false,modo='entrada',perder=true,bloquearEdicao=false,pendenteAntigo=null,rascunhoAntigo=false,consultasFila=0,ultimaEtapaFila=null,revisaoEnviada=null,liberarContextoAntigo=null;const erros=[],emissoes=[],checagens=[];
 let marcarContextoAntigo;
 const contextoAntigoEmCurso=new Promise(resolve=>{marcarContextoAntigo=resolve;});
 const enviosEnfermagem=[];
@@ -24,7 +24,7 @@ const infusao={id:7,numero:'FICTICIO/7',data:'2026-09-16',pacienteId:1,paciente:
 page.on('pageerror',e=>erros.push(e.message));
 await page.route('**/api/**',async route=>{
   const req=route.request(),u=new URL(req.url()),p=u.pathname,body=req.method()==='POST'?req.postDataJSON():null;let json={};
-  if(p==='/api/sessao')json={csrf:'teste',modo,contexto:'ficticio',demo:true,atendimento:modo==='equipe'&&!soGestao,gestaoRegistros:modo==='equipe'&&soGestao,coleta:!soGestao};
+  if(p==='/api/sessao')json={csrf:'teste',modo,contexto:'ficticio',demo:true,atendimento:modo==='equipe',coleta:true};
   else if(p==='/api/entrar')modo='equipe';
   else if(p==='/api/sair')modo='entrada';
   else if(p==='/api/clinico/acesso')json={nome:'Profissional fictício',atender:!enfermagem,prescrever:!enfermagem,enfermagem,sessoesEnfermagem:enfermagem,modalidades:[{codigo:0,nome:'Acupuntura'}]};
@@ -380,19 +380,6 @@ try{
   await page.getByRole('button',{name:'Salvar registro e revisar assinatura',exact:true}).click();await respostaRevisao;
   assert.equal(revisaoEnviada?.retificaPrescricaoId,7);
   assert.equal(revisaoEnviada?.hora,'10:45:00');
-  await page.locator('#sair').click();soGestao=true;const consultasAntesGestao=consultasFila;await entrar();
-  await page.getByRole('heading',{name:'Revisar registros',exact:true}).waitFor();
-  for(const id of ['meu-dia','nav-pacientes','nav-pendencias','nav-enfermagem','nav-documentos','nav-modelos','nav-infusoes','nav-treinamento'])assert.equal(await page.locator('#'+id).isVisible(),false,`${id} fica oculto no perfil só gestão`);
-  assert.equal(await page.locator('#nav-gestao').isVisible(),true,'gestão é a única área do perfil administrativo');
-  assert.equal(consultasFila,consultasAntesGestao,'perfil só gestão não consulta a fila clínica');
-  await validar();await page.setViewportSize({width:320,height:800});await page.getByRole('button',{name:'Áreas'}).click();
-  assert.equal(await page.locator('#nav-gestao').isVisible(),true,'menu móvel mostra gestão');
-  assert.equal(await page.locator('#nav-pacientes').isVisible(),false,'menu móvel oculta prontuário clínico');
-  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'menu de gestão cabe a 320 px com fonte 200%');
-  await page.screenshot({path:'artifacts/gestao-menu-celular.png',fullPage:true});
-  await page.evaluate(()=>document.documentElement.style.fontSize='');
-  await page.locator('#nav-gestao').click();assert.equal(await page.locator('#menu-areas').getAttribute('aria-expanded'),'false','selecionar gestão recolhe o menu móvel');
-  await page.screenshot({path:'artifacts/gestao-celular.png',fullPage:true});
+  await validar();
   assert.deepEqual(erros,[]);console.log('Posto: ficha, receita avulsa, devolução e revisão, enfermagem, responsividade e acessibilidade aprovados.');
 }catch(e){console.error({erros,tela:await page.locator('#dialogo').innerText(),erroDialogo:await page.locator('#erro-dialogo').textContent().catch(()=>null)});throw e;}finally{await browser.close();server.close();}

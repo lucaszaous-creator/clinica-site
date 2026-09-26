@@ -43,7 +43,7 @@ export function criarPosto({estado,api,esc,dia,hora,montar,executar,recibo,abrir
   async function atualizarContadores(forcar=false){
     if(forcar)ultimaConsulta=0;
     const e=estado(),epoca=epocaContadores,contexto=e.sessao?.contexto;
-    if(e.pagina==='entrada'||e.permissoes?.soGestao||contadoresEmCurso||Date.now()-ultimaConsulta<30000)return;
+    if(e.pagina==='entrada'||contadoresEmCurso||Date.now()-ultimaConsulta<30000)return;
     contadoresEmCurso=true;ultimaConsulta=Date.now();
     try{
       const podeVerFila=!!(e.permissoes?.prescrever||e.permissoes?.enfermagem);
@@ -71,25 +71,24 @@ export function criarPosto({estado,api,esc,dia,hora,montar,executar,recibo,abrir
 
   setInterval(()=>{void atualizarContadores();},60000);
   function nav(){
-    const e=estado(),soGestao=!!e.permissoes?.soGestao,podeInfusao=!soGestao&&!!(e.permissoes?.enfermagem||e.permissoes?.prescrever);
+    const e=estado(),podeInfusao=!!(e.permissoes?.enfermagem||e.permissoes?.prescrever);
     document.body.classList.toggle('portal-autenticado',e.pagina!=='entrada');
     if(ultimaFilaInfusoes!==null)atualizarAtalhoInfusoes(ultimaFilaInfusoes);
     document.querySelector('.topbar nav').hidden=e.pagina==='entrada';
-    document.querySelector('#nav-treinamento').hidden=e.pagina==='entrada'||soGestao;
-    document.querySelector('#meu-dia').hidden=e.pagina==='entrada'||soGestao||!!e.permissoes?.sessoesEnfermagem;
-    document.querySelector('#nav-modelos').hidden=e.pagina==='entrada'||soGestao||!(e.permissoes?.atender||e.permissoes?.sessoesEnfermagem||e.permissoes?.prescrever);
-    document.querySelector('#nav-documentos').hidden=e.pagina==='entrada'||soGestao||!e.permissoes?.prescrever;
-    document.querySelector('#nav-gestao').hidden=e.pagina==='entrada'||!e.permissoes?.gestaoRegistros;
+    document.querySelector('#nav-treinamento').hidden=e.pagina==='entrada';
+    document.querySelector('#meu-dia').hidden=e.pagina==='entrada'||!!e.permissoes?.sessoesEnfermagem;
+    document.querySelector('#nav-modelos').hidden=e.pagina==='entrada'||!(e.permissoes?.atender||e.permissoes?.sessoesEnfermagem||e.permissoes?.prescrever);
+    document.querySelector('#nav-documentos').hidden=e.pagina==='entrada'||!e.permissoes?.prescrever;
     for(const id of ['nav-pacientes','nav-infusoes','nav-pendencias','nav-enfermagem']){
       const item=document.querySelector('#'+id);
-      item.hidden=e.pagina==='entrada'||soGestao||id==='nav-infusoes'&&!podeInfusao||id==='nav-enfermagem'&&!e.permissoes?.sessoesEnfermagem;
+      item.hidden=e.pagina==='entrada'||id==='nav-infusoes'&&!podeInfusao||id==='nav-enfermagem'&&!e.permissoes?.sessoesEnfermagem;
     }
     document.querySelectorAll('.nav-grupo').forEach(grupo=>{grupo.hidden=![...grupo.querySelectorAll('.nav-item')].some(item=>!item.hidden);});
     if(e.pagina==='infusao'&&!e.safeid&&!document.querySelector('#aviso-safeid-infusao')){
       const botao=document.querySelector('#conteudo .rodape-editor [data-acao="assinar"]:disabled');
       if(botao){botao.closest('footer').insertAdjacentHTML('beforebegin',avisoAssinatura('aviso-safeid-infusao'));botao.setAttribute('aria-describedby','aviso-safeid-infusao');}
     }
-    if(!soGestao)void atualizarContadores();
+    void atualizarContadores();
   }
 
   async function buscarTela(modo='geral'){const e=estado(),externa=modo==='infusao-externa';e.pagina='pacientes';e.registro=null;e.ficha=null;e.infusao=null;e.alterado=false;

@@ -406,33 +406,3 @@ button.discreto:disabled{opacity:1;color:#596a80;cursor:not-allowed}
  .fila-infusao-item h3{font-size:1.0625rem}
  .fila-filtros{margin-right:-16px;padding-right:16px}
 }
-
-/* Gestão de registros: busca, prévia e confirmação em uma única tarefa. */
-.gestao-painel{max-width:1040px}
-#gestao-busca{display:flex;align-items:end;gap:12px;padding-bottom:20px;border-bottom:1px solid #e2e9f2}
-#gestao-busca .campo{flex:1;margin:0}
-#gestao-busca button{flex:none}
-.gestao-ajuda{margin:18px 0;padding:13px 16px;border:1px solid #d7e3f4;border-radius:9px;background:#f5f8fe;color:#35506f;font-size:.875rem}
-.gestao-secao+.gestao-secao{margin-top:28px;padding-top:24px;border-top:1px solid #e2e9f2}
-.gestao-secao>p{margin:5px 0 12px}
-.gestao-linha{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:15px 0;border-bottom:1px solid #e6ebf2}
-.gestao-linha:last-child{border-bottom:0}
-.gestao-linha>div{display:grid;gap:3px;min-width:0}
-.gestao-linha strong{font-size:.9375rem;color:#223a5d}
-.gestao-linha small{font-size:.8125rem}
-.gestao-linha button{flex:none}
-.gestao-vazio{padding:22px 0;color:#52647d}
-.gestao-efeitos{padding-left:22px;margin:15px 0;line-height:1.7}
-.gestao-dados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
-.gestao-dados>div{padding:11px 13px;border:1px solid #e2e8f0;border-radius:8px;background:#f9fbfe}
-.gestao-dados dt{font-size:.75rem;color:#5a6b82}
-.gestao-dados dd{margin:3px 0 0;font-weight:700;color:#263b5b}
-#gestao-estornar,#gestao-cancelar{background:#a62e38;color:#fff}
-#gestao-estornar:hover,#gestao-cancelar:hover{background:#87232d}
-@media(max-width:600px){
- #gestao-busca{display:grid;grid-template-columns:minmax(0,1fr)}
- #gestao-busca button{width:100%}
- .gestao-linha{align-items:stretch;flex-direction:column;gap:10px}
- .gestao-linha button{width:100%}
- .gestao-dados{grid-template-columns:repeat(2,minmax(0,1fr))}
-}

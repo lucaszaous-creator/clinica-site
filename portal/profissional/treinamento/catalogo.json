@@ -32,7 +32,7 @@
     "passos": [
       {"titulo": "Buscar paciente", "detalhe": "Em Pacientes, digite ao menos três caracteres do nome ou documento e selecione Buscar paciente.", "tela": "Pacientes", "acao": "Buscar paciente"},
       {"titulo": "Abrir ficha", "detalhe": "Confira a identificação do resultado e toque em Abrir ficha.", "tela": "Resultados", "acao": "Abrir ficha"},
-      {"titulo": "Revisar seções", "detalhe": "Percorra Resumo, Sessões, Histórico, Documentos e Anexos. Verifique alertas antes de atender.", "tela": "Ficha do paciente", "acao": "Histórico"}
+      {"titulo": "Revisar seções", "detalhe": "Percorra Dados e alertas, Sessões, Histórico clínico, Documentos e Anexos. Verifique alertas antes de atender.", "tela": "Ficha do paciente", "acao": "Histórico clínico"}
     ]
   },
   {
@@ -54,7 +54,7 @@
     "papel": "Profissionais autorizados",
     "resumo": "Consulte registros anteriores e visualize pontos registrados no mapa corporal.",
     "passos": [
-      {"titulo": "Abrir Histórico", "detalhe": "Na ficha ou no atendimento, abra Histórico para consultar evoluções anteriores.", "tela": "Ficha · Histórico", "acao": "Histórico"},
+      {"titulo": "Abrir Histórico", "detalhe": "Na ficha, abra Histórico clínico para consultar evoluções anteriores. No atendimento, use Histórico.", "tela": "Ficha · Histórico clínico", "acao": "Histórico clínico"},
       {"titulo": "Ver mapa registrado", "detalhe": "Quando houver mapa associado à evolução, selecione Ver mapa corporal e confira frente, costas e observações.", "tela": "Evolução anterior", "acao": "Ver mapa corporal"},
       {"titulo": "Registrar no atendimento", "detalhe": "Na aba Mapa corporal do atendimento atual, registre os pontos e revise antes de salvar a sessão.", "tela": "Atendimento · Mapa corporal", "acao": "Salvar sessão"}
     ]
@@ -66,7 +66,7 @@
     "papel": "Profissional com permissão de prescrever",
     "resumo": "Emita, revise e consulte receitas, prescrições e demais documentos.",
     "passos": [
-      {"titulo": "Iniciar documento", "detalhe": "No atendimento, abra Prescrições e documentos, ou use Emitir documento na ficha do paciente.", "tela": "Prescrições e documentos", "acao": "Novo documento"},
+      {"titulo": "Iniciar documento", "detalhe": "No atendimento, abra Prescrições e documentos e escolha Nova prescrição, ou use Emitir documento na ficha do paciente.", "tela": "Prescrições e documentos", "acao": "Nova prescrição"},
       {"titulo": "Preencher e revisar", "detalhe": "Escolha o tipo, preencha os campos e aplique um modelo se ajudar. Confirme paciente e conteúdo.", "tela": "Editor de documento", "acao": "Aplicar modelo"},
       {"titulo": "Emitir e abrir PDF", "detalhe": "Emita o documento, abra o PDF e confira a versão final. A assinatura depende do SafeID habilitado.", "tela": "Documento emitido", "acao": "Abrir PDF"}
     ]
@@ -177,6 +177,90 @@
       {"titulo": "Abrir a coleta", "detalhe": "No menu, selecione Termos do paciente quando a área estiver disponível para seu acesso.", "tela": "Áreas do consultório", "acao": "Termos do paciente"},
       {"titulo": "Confirmar o paciente", "detalhe": "Na página de termos, localize e confirme o paciente antes de preparar qualquer documento.", "tela": "Portal de termos", "acao": "Localizar paciente"},
       {"titulo": "Conferir a conclusão", "detalhe": "Siga as instruções da coleta e verifique o estado final do termo na própria página.", "tela": "Termos", "acao": "Conferir estado"}
+    ]
+  },
+  {
+    "id": "anamnese-alertas",
+    "titulo": "Anamnese, problemas e alergias",
+    "grupo": "Prontuário",
+    "papel": "Profissional com permissão de editar a ficha",
+    "resumo": "Revise a anamnese e mantenha os alertas clínicos do paciente atualizados.",
+    "passos": [
+      {"titulo": "Abrir a ficha", "detalhe": "Em Pacientes, abra a ficha e escolha Dados e alertas. Confira a identificação e os alertas existentes.", "tela": "Ficha · Dados e alertas", "acao": "Colher / revisar anamnese"},
+      {"titulo": "Revisar anamnese", "detalhe": "Preencha antecedentes e observações. Ao revisar uma versão anterior, informe o motivo; o histórico permanece disponível.", "tela": "Anamnese", "acao": "Salvar no prontuário"},
+      {"titulo": "Atualizar alertas", "detalhe": "Use Registrar problema ou alergia para documentar o alerta. Alterar situação exige conferir o motivo e não apaga o histórico.", "tela": "Problemas e alergias", "acao": "Alterar situação"}
+    ]
+  },
+  {
+    "id": "medidas-exames",
+    "titulo": "Medidas e resultados de exames",
+    "grupo": "Prontuário",
+    "papel": "Profissional com permissão de editar a ficha",
+    "resumo": "Registre aferições e resultados mantendo correções rastreáveis.",
+    "passos": [
+      {"titulo": "Registrar medida", "detalhe": "Na ficha, em Dados e alertas, escolha Registrar medida. Informe data, tipo, valor e segundo valor quando o tipo solicitar.", "tela": "Ficha · Dados e alertas", "acao": "Registrar medida"},
+      {"titulo": "Corrigir com histórico", "detalhe": "Se uma medida estiver incorreta, use Cancelar medida incorreta, informe o motivo e registre a aferição correta.", "tela": "Medidas e avaliações", "acao": "Cancelar medida incorreta"},
+      {"titulo": "Registrar exame", "detalhe": "Na aba Exames e avaliações, informe resultado e referência. Se houver laudo, envie o arquivo pela aba Anexos.", "tela": "Ficha · Exames e avaliações", "acao": "Registrar resultado de exame"}
+    ]
+  },
+  {
+    "id": "rascunhos-documentos",
+    "titulo": "Corrigir, copiar e cancelar rascunhos",
+    "grupo": "Documentos",
+    "papel": "Profissional com permissão de prescrever",
+    "resumo": "Ajuste documentos próprios antes da assinatura e preserve as versões anteriores.",
+    "passos": [
+      {"titulo": "Localizar o rascunho", "detalhe": "Abra Documentos para assinar ou a aba Documentos da ficha e selecione o registro específico.", "tela": "Ficha · Documentos", "acao": "Corrigir rascunho"},
+      {"titulo": "Corrigir ou copiar", "detalhe": "Corrigir rascunho cria nova via e exige motivo. Copiar abre um novo documento para revisar e emitir.", "tela": "Editor do rascunho", "acao": "Salvar correção"},
+      {"titulo": "Cancelar se necessário", "detalhe": "Use Cancelar rascunho apenas no registro correto e informe o motivo. O registro permanece no histórico.", "tela": "Ficha · Documentos", "acao": "Cancelar rascunho"}
+    ]
+  },
+  {
+    "id": "corrigir-infusao",
+    "titulo": "Corrigir horários ou cancelar infusão",
+    "grupo": "Infusões",
+    "papel": "Profissional com ação autorizada na infusão",
+    "resumo": "Ajuste dados antes da assinatura ou cancele com motivo e histórico.",
+    "passos": [
+      {"titulo": "Abrir a infusão", "detalhe": "Na fila ou ficha do paciente, abra a infusão e revise a prescrição e a situação atual.", "tela": "Infusão", "acao": "Abrir registro"},
+      {"titulo": "Corrigir horários", "detalhe": "Se o botão estiver disponível, corrija datas e horas antes da assinatura da enfermagem e informe o motivo.", "tela": "Infusão · Horários", "acao": "Salvar correção"},
+      {"titulo": "Cancelar com justificativa", "detalhe": "Quando permitido, use Cancelar registro e informe por que cancelou. Registro e assinaturas anteriores ficam no histórico.", "tela": "Infusão · Histórico", "acao": "Cancelar registro"}
+    ]
+  },
+  {
+    "id": "materiais-atendimento",
+    "titulo": "Registrar materiais usados",
+    "grupo": "Atendimento médico",
+    "papel": "Profissional em sessão com materiais habilitados",
+    "resumo": "Informe o consumo após concluir o atendimento e acompanhe a baixa no estoque.",
+    "passos": [
+      {"titulo": "Abrir materiais", "detalhe": "Após concluir uma sessão habilitada, selecione Registrar materiais. A evolução e as guias já permanecem concluídas.", "tela": "Atendimento concluído", "acao": "Registrar materiais"},
+      {"titulo": "Informar o consumo", "detalhe": "Busque o produto, preencha quantidade e lote. Use Outro lote deste produto se necessário.", "tela": "Quais materiais foram usados?", "acao": "Outro lote"},
+      {"titulo": "Confirmar o resultado", "detalhe": "Se não houve consumo, marque a declaração explícita. Confirme e verifique se a baixa ficou registrada ou pendente.", "tela": "Consumo de materiais", "acao": "Registrar materiais"}
+    ]
+  },
+  {
+    "id": "infusao-orientacao-externa",
+    "titulo": "Infusão com orientação externa",
+    "grupo": "Infusões",
+    "papel": "Enfermagem com permissão de execução",
+    "resumo": "Registre uma infusão já realizada sob orientação recebida fora do sistema.",
+    "passos": [
+      {"titulo": "Abrir a ficha correta", "detalhe": "Localize o paciente e selecione Registrar infusão externa realizada quando a ação estiver disponível.", "tela": "Ficha do paciente", "acao": "Registrar infusão externa realizada"},
+      {"titulo": "Descrever a execução", "detalhe": "Informe sessão ou registro avulso, médico responsável, orientação recebida, horários e procedimento realizado.", "tela": "Infusão externa", "acao": "Conferir alergias"},
+      {"titulo": "Salvar e revisar assinatura", "detalhe": "Confirme paciente, orientação e alergias. Salve a execução e revise a próxima etapa de assinatura da enfermagem e do médico.", "tela": "Infusão · Próxima etapa", "acao": "Salvar registro e revisar assinatura"}
+    ]
+  },
+  {
+    "id": "retificar-enfermagem",
+    "titulo": "Retificar ou vincular enfermagem",
+    "grupo": "Enfermagem",
+    "papel": "Enfermagem com permissão para o registro",
+    "resumo": "Corrija uma evolução preservando o original ou vincule um registro avulso à sessão.",
+    "passos": [
+      {"titulo": "Abrir o registro", "detalhe": "Na aba Enfermagem da ficha, localize a evolução correta e confira data, hora e situação.", "tela": "Ficha · Enfermagem", "acao": "Retificar evolução"},
+      {"titulo": "Retificar com motivo", "detalhe": "Quando permitido, revise o texto, informe o motivo da retificação e salve. A versão anterior fica no histórico.", "tela": "Retificar evolução de enfermagem", "acao": "Salvar sessão"},
+      {"titulo": "Vincular à sessão", "detalhe": "Para evolução avulsa elegível, escolha Vincular à sessão, selecione a sessão original e justifique o vínculo.", "tela": "Vincular evolução à sessão", "acao": "Vincular à sessão original"}
     ]
   }
 ]

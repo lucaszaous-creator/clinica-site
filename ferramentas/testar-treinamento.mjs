@@ -7,7 +7,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 const raiz=path.resolve('portal');
 const aulas=JSON.parse(await readFile(path.join(raiz,'profissional/treinamento/catalogo.json'),'utf8'));
-assert.equal(aulas.length,15);
+assert.equal(aulas.length,22);
 for(const aula of aulas){
   assert.equal(aula.passos.length,3,`Três passos em ${aula.id}`);
   assert.ok((await stat(path.join(raiz,'profissional/treinamento/videos',`${aula.id}.mp4`))).size>100_000,`Vídeo renderizado: ${aula.id}`);
@@ -28,14 +28,14 @@ const erros=[];page.on('pageerror',e=>erros.push(e.message));
 try{
   await page.goto(`http://127.0.0.1:${server.address().port}/profissional/treinamento/`);
   await page.getByRole('heading',{name:'Acesso e menu no celular'}).waitFor();
-  assert.equal(await page.locator('.aula-item').count(),15);
+  assert.equal(await page.locator('.aula-item').count(),22);
   await page.waitForFunction(()=>document.querySelector('video').readyState>=1);
   assert.ok(await page.locator('video').evaluate(v=>v.duration>17&&v.duration<18));
   await page.getByLabel('Encontre uma aula').fill('infusões');
   assert.equal(await page.locator('.aula-item').count(),2);
   await page.getByLabel('Encontre uma aula').fill('');
   await page.getByRole('button',{name:'Enfermagem',exact:true}).click();
-  assert.equal(await page.locator('.aula-item').count(),2);
+  assert.equal(await page.locator('.aula-item').count(),3);
   await page.getByRole('button',{name:'Todas',exact:true}).click();
   await page.locator('.aula-item').filter({hasText:'Prescrições e documentos'}).click();
   assert.ok((await page.locator('video').getAttribute('src')).endsWith('/documentos-prescricao.mp4'));
@@ -59,5 +59,5 @@ try{
   const acessibilidade=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
   assert.deepEqual(acessibilidade.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})),[]);
   assert.deepEqual(erros,[]);
-  console.log('Treinamento: 15 vídeos, reprodução, busca, filtros, mobile, fonte 200% e WCAG passaram.');
+  console.log('Treinamento: 22 vídeos, reprodução, busca, filtros, mobile, fonte 200% e WCAG passaram.');
 }finally{await context.close();await browser.close();server.close();}

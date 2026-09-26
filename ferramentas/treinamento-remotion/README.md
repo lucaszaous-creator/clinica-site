@@ -1,6 +1,6 @@
 # Vídeos do treinamento
 
-As 15 aulas usam o mesmo catálogo de `portal/profissional/treinamento/catalogo.json`. Todas as pessoas e situações mostradas são fictícias. Cada composição tem 17,5 segundos, três passos e legendas visuais em português. O material é ilustrativo; ele não executa ações clínicas nem assinaturas.
+As 22 aulas usam o mesmo catálogo de `portal/profissional/treinamento/catalogo.json`. Todas as pessoas e situações mostradas são fictícias. Cada composição tem 17,5 segundos, três passos e legendas visuais em português. O material é ilustrativo; ele não executa ações clínicas nem assinaturas.
 
 ```powershell
 npm ci

@@ -126,7 +126,7 @@ async function reachable(link) {
   if (!available) throw Error(`Link encoberto ou fora da tela: ${await link.textContent()}`);
 }
 
-async function interactions(browser, engine, options, name, mode = 'normal') {
+async function interactions(browser, engine, options, name, mode = 'normal', attempt = 0) {
   const context = await browser.newContext({ reducedMotion: 'reduce', ...options, ignoreHTTPSErrors: localTestTLS });
   await isolarAnalytics(context);
   const page = await context.newPage(); page.setDefaultTimeout(6000); page.setDefaultNavigationTimeout(20000);
@@ -175,7 +175,16 @@ async function interactions(browser, engine, options, name, mode = 'normal') {
       if (!visible) throw Error(`Seção ${href} encoberta após usar índice`);
     }
     flows.push({ key, passed: true });
-  } catch (error) { failures.push({ key, issue: error.message }); flows.push({ key, passed: false }); }
+  } catch (error) {
+    // A single WebKit transport failure can abort navigation after thousands of
+    // successful checks. Repeat this complete flow in a fresh context once.
+    if (engine === 'webkit' && attempt === 0 && /^page\.goto: WebKit encountered an internal error/.test(error.message)) {
+      await context.close();
+      console.log(JSON.stringify({ key, retry: 'webkit-navigation-internal-error' }));
+      return interactions(browser, engine, options, name, mode, 1);
+    }
+    failures.push({ key, issue: error.message }); flows.push({ key, passed: false });
+  }
   await context.close();
 }
 

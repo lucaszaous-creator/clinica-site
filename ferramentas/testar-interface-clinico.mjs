@@ -120,6 +120,13 @@ try{
   await page.getByRole('button',{name:'Nova prescrição'}).click();
   await page.locator('#tipo-documento').selectOption('infusao');await page.locator('#texto-documento-editor').fill('Texto fictício\nSegunda linha');
   await page.setViewportSize({width:320,height:900});await page.screenshot({path:'artifacts/prescricao-preenchida-celular.png'});await page.setViewportSize({width:820,height:1180});
+  await page.setViewportSize({width:320,height:900});await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  assert.ok(await page.locator('#dialogo .dialogo-corpo').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'formulário de infusão cabe no modal móvel com fonte 200%');
+  await page.locator('#data-prescricao').fill('2026-09-30');
+  assert.equal(await page.locator('#data-prescricao + .valor-data-integral').innerText(),'30/09/2026','data completa acompanha alteração do campo');
+  await page.locator('#data-prescricao').scrollIntoViewIfNeeded();
+  await page.screenshot({path:'artifacts/prescricao-fonte-ampliada-celular.png'});
+  await page.evaluate(()=>document.documentElement.style.fontSize='');await page.setViewportSize({width:820,height:1180});
   assert.equal(await page.getByLabel('Diluente',{exact:true}).inputValue(),'SF 0,9%');assert.equal(await page.getByLabel('Tempo de infusão').inputValue(),'1h');await responsivo();await acessivel();
   await page.getByRole('button',{name:'Emitir documento',exact:true}).click();await page.locator('[data-acao=abrir-pdf][data-tipo=infusao][data-id="9"]').waitFor();
   assert.equal(documentoEnviado.tipo,'infusao');assert.equal(documentoEnviado.via,0);assert.equal(documentoEnviado.texto,'Texto fictício\nSegunda linha');assert.equal(await page.getByRole('button',{name:'Assinar com SafeID'}).isDisabled(),true);

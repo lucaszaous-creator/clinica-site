@@ -274,7 +274,9 @@ button.acesso-rapido-item:hover{border-color:#a8b9ea;background:#f7f9ff}
  .topbar nav{border-top:1px solid #e2e7f0}
  main{padding:24px 16px 64px}
  .acesso-rapido-links{grid-template-columns:1fr}
- button.acesso-rapido-item{min-height:74px}
+ button.acesso-rapido-item{grid-template-columns:22px minmax(0,1fr) auto;align-items:start;gap:10px;min-height:74px}
+ .acesso-rapido-item>span:last-child{display:none}
+ .acesso-numero{align-self:start}
  .fila-resumo{grid-template-columns:repeat(auto-fit,minmax(min(100%,136px),1fr))}
 }
 
@@ -296,14 +298,22 @@ button.acesso-rapido-item:hover{border-color:#a8b9ea;background:#f7f9ff}
  .topbar nav{display:none;width:100%;margin:0;padding:0;border-top:0;overflow:visible}
  body.menu-aberto .topbar nav:not([hidden]){display:flex;flex-direction:column;gap:12px;padding:14px 0 2px;border-top:1px solid #e2e7f0}
  body.menu-aberto .topbar .nav-grupo{display:flex;flex-direction:column;align-items:stretch;gap:2px;width:100%;min-height:0;padding:0;border:0}
- body.menu-aberto .topbar .nav-grupo-titulo{display:block;padding:4px 8px;color:#8592a8}
+ body.menu-aberto .topbar .nav-grupo-titulo{display:block;min-width:0;padding:4px 8px;color:#8592a8;white-space:normal;overflow-wrap:anywhere}
  body.menu-aberto .topbar .nav-item{width:100%;min-height:42px;justify-content:flex-start;padding:9px 12px;border:0;border-radius:8px;text-align:left}
  body.menu-aberto .topbar .nav-item[aria-current="page"]{background:#edf1ff;color:#123a9e}
  .abertura .linha [data-acao="atualizar"]{width:100%;border:1px solid #cbd5e4;background:#fff;color:#17315b}
+ .abertura .linha #data-agenda{width:100%;max-width:none;flex-basis:100%;min-width:0}
  .modelo-busca .modelo-acoes{display:grid;grid-template-columns:minmax(0,1fr)}
  .modelo-busca .modelo-acoes button{width:100%;min-width:0;white-space:normal}
  dialog .dialogo-acoes{display:grid;grid-template-columns:minmax(0,1fr)}
  dialog .dialogo-acoes button{width:100%;min-width:0;white-space:normal;overflow-wrap:normal}
+ dialog .dialogo-corpo .grade>*{min-width:0}
+ dialog .dialogo-corpo input[type="date"],dialog .dialogo-corpo input[type="time"],dialog .dialogo-corpo input[type="datetime-local"]{min-width:0}
+ dialog .dialogo-cabecalho{padding:16px}
+ dialog .dialogo-cabecalho h2{min-width:0;font-size:1rem;overflow-wrap:normal;word-break:normal}
+ dialog .dialogo-cabecalho button{flex:none;min-width:44px;padding:8px}
  .busca-paciente{padding-bottom:18px}
  .ficha-aba-resumo>.acoes button{width:100%}
 }
+@media(max-width:380px){dialog .valor-data-integral{display:block;margin-top:4px;color:#314766;font-size:1rem;font-weight:600;line-height:1.3}}
+@media(min-width:381px){dialog .valor-data-integral{display:none}}

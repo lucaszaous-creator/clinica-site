@@ -22,7 +22,7 @@ const infusao={id:7,numero:'FICTICIO/7',data:'2026-09-16',pacienteId:1,paciente:
 page.on('pageerror',e=>erros.push(e.message));
 await page.route('**/api/**',async route=>{
   const req=route.request(),u=new URL(req.url()),p=u.pathname,body=req.method()==='POST'?req.postDataJSON():null;let json={};
-  if(p==='/api/sessao')json={csrf:'teste',modo,contexto:'ficticio',demo:true,atendimento:modo==='equipe',coleta:false};
+  if(p==='/api/sessao')json={csrf:'teste',modo,contexto:'ficticio',demo:true,atendimento:modo==='equipe',coleta:true};
   else if(p==='/api/entrar')modo='equipe';
   else if(p==='/api/sair')modo='entrada';
   else if(p==='/api/clinico/acesso')json={nome:'Profissional fictício',atender:!enfermagem,prescrever:!enfermagem,enfermagem,sessoesEnfermagem:enfermagem,modalidades:[{codigo:0,nome:'Acupuntura'}]};
@@ -122,14 +122,17 @@ try{
   await page.getByRole('button',{name:'Áreas'}).click();
   assert.equal(await page.locator('#menu-areas').getAttribute('aria-expanded'),'true');
   assert.equal(await page.locator('#nav-infusoes').isVisible(),true,'menu móvel expõe todas as áreas');
+  assert.equal(await page.getByRole('group',{name:'Atendimento presencial'}).isVisible(),true,'menu inclui coleta de termos habilitada');
   await page.evaluate(()=>document.documentElement.style.fontSize='200%');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'menu móvel cabe com fonte 200%');
+  await page.screenshot({path:'artifacts/menu-celular-fonte-ampliada.png',fullPage:true});
   await page.evaluate(()=>document.documentElement.style.fontSize='');
   await page.screenshot({path:'artifacts/menu-celular.png',fullPage:true});
-  await page.getByRole('button',{name:'Áreas'}).click();
+  await page.locator('#nav-modelos').click();await page.getByRole('heading',{name:'Modelos',exact:true}).waitFor();
+  assert.equal(await page.locator('#menu-areas').getAttribute('aria-expanded'),'false','escolher uma área recolhe o menu móvel');
+  assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('menu-aberto')),false);
   await page.setViewportSize({width:820,height:1180});
   assert.equal(await page.locator('#nav-enfermagem').isVisible(),false);
-  await page.locator('#nav-modelos').click();await page.getByRole('heading',{name:'Modelos',exact:true}).waitFor();
   await page.getByRole('button',{name:'Novo modelo'}).click();
   await page.locator('#modelo-form input[name=nome]').fill('Modelo clínico fictício');
   await page.locator('#modelo-form textarea[name=textoEvolucao]').fill('Evolução clínica fictícia');

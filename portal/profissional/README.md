@@ -27,6 +27,20 @@ linha: execução, assinatura da enfermagem, assinatura médica, regularização
 arquivamento ou revisão de rascunho. O portal mantém a leitura de `situacao`
 quando os campos aditivos ainda não estão disponíveis. Assinatura recebida com
 arquivamento pendente é apresentada como conferência, sem solicitar nova assinatura.
+Quando o médico devolve uma infusão externa assinada, a fila mostra o motivo à
+enfermagem responsável. A revisão cria outra folha vinculada; o PDF original
+continua no histórico e a nova folha exige novamente as duas assinaturas. Essa
+ação depende da migration `20260926120000_DevolucaoInfusaoExterna` no backend.
+
+## Treinamento
+
+O menu **Ajuda → Treinamento** abre aulas em vídeo para as funções do consultório.
+A busca, os filtros e a lista de aulas funcionam também no celular. Os vídeos são
+renderizados com Remotion a partir de capturas da interface real em um servidor
+local com API e paciente fictícios; nenhuma captura acessa dados de produção.
+A aula SafeID identifica a autorização externa como etapa não executada na
+demonstração. Os comandos para recapturar, renderizar e validar estão em
+`ferramentas/treinamento-remotion/README.md`.
 
 ## Enfermagem e conclusão da sessão
 

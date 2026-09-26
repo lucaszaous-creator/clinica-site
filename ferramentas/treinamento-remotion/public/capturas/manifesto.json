@@ -1,0 +1,124 @@
+{
+  "origem": "Capturas do portal real servido localmente com API e dados fictícios; nenhuma requisição de produção",
+  "capturadoEm": "2026-09-26",
+  "pendente": [
+    "assinatura-safeid"
+  ],
+  "aulas": {
+    "acesso-navegacao": [
+      "telas/acesso-login.png",
+      "telas/menu-celular.png",
+      "telas/meu-dia.png"
+    ],
+    "agenda-atendimento": [
+      "telas/meu-dia.png",
+      "telas/atendimento-evolucao.png",
+      "telas/atendimento-concluido.png"
+    ],
+    "pacientes-ficha": [
+      "pacientes-ficha/0.png",
+      "pacientes-ficha/1.png",
+      "pacientes-ficha/2.png"
+    ],
+    "evolucao-medica": [
+      "telas/atendimento-evolucao.png",
+      "telas/evolucao-preenchida.png",
+      "telas/atendimento-concluido.png"
+    ],
+    "historico-mapa": [
+      "telas/ficha-historico.png",
+      "telas/mapa-historico.png",
+      "telas/atendimento-mapa.png"
+    ],
+    "documentos-prescricao": [
+      "telas/atendimento-documentos.png",
+      "telas/documento-editor.png",
+      "telas/ficha-documentos.png"
+    ],
+    "modelos": [
+      "telas/modelos-lista.png",
+      "telas/modelos-editor.png",
+      "telas/evolucao-preenchida.png"
+    ],
+    "assinatura-safeid": [
+      "telas/documentos-pendentes.png",
+      "telas/ficha-documentos.png",
+      "telas/ficha-documentos.png"
+    ],
+    "infusao-medico": [
+      "telas/infusao-fila-medico.png",
+      "telas/infusao-detalhe-medico.png",
+      "telas/infusao-detalhe-medico.png"
+    ],
+    "infusao-enfermagem": [
+      "telas/infusao-detalhe-enfermagem.png",
+      "telas/infusao-checagem-preenchida.png",
+      "telas/infusao-encerrada.png"
+    ],
+    "agenda-enfermagem": [
+      "telas/agenda-enfermagem.png",
+      "telas/enfermagem-formulario.png",
+      "telas/enfermagem-complementos.png"
+    ],
+    "evolucao-enfermagem": [
+      "telas/enfermagem-formulario.png",
+      "telas/enfermagem-complementos.png",
+      "telas/ficha-enfermagem.png"
+    ],
+    "pendencias": [
+      "telas/pendencias.png",
+      "telas/documentos-pendentes.png",
+      "telas/ficha-documentos.png"
+    ],
+    "anexos-avulso": [
+      "telas/ficha-anexos.png",
+      "telas/anexo-formulario.png",
+      "telas/atender-avulso.png"
+    ],
+    "termos-paciente": [
+      "telas/termos-painel.png",
+      "telas/termos-paciente.png",
+      "telas/termos-assinado.png"
+    ],
+    "anamnese-alertas": [
+      "telas/ficha-alertas.png",
+      "telas/anamnese-formulario.png",
+      "telas/problema-formulario.png"
+    ],
+    "medidas-exames": [
+      "telas/medida-formulario.png",
+      "telas/ficha-alertas.png",
+      "telas/exame-formulario.png"
+    ],
+    "rascunhos-documentos": [
+      "telas/ficha-documentos.png",
+      "telas/rascunho-editor.png",
+      "telas/rascunho-cancelar.png"
+    ],
+    "corrigir-infusao": [
+      "telas/infusao-externa-detalhe.png",
+      "telas/infusao-corrigir-horarios.png",
+      "telas/infusao-cancelar.png"
+    ],
+    "materiais-atendimento": [
+      "telas/atendimento-concluido.png",
+      "telas/materiais-preenchidos.png",
+      "telas/materiais-registrados.png"
+    ],
+    "infusao-orientacao-externa": [
+      "telas/infusao-buscar-externa.png",
+      "telas/infusao-externa-formulario.png",
+      "telas/infusao-externa-detalhe.png"
+    ],
+    "retificar-enfermagem": [
+      "telas/ficha-enfermagem.png",
+      "telas/enfermagem-retificar.png",
+      "telas/enfermagem-vincular.png"
+    ],
+    "devolucao-infusao": [
+      "telas/devolucao-medico-motivo.png",
+      "telas/devolucao-fila-enfermagem.png",
+      "telas/devolucao-nova-versao.png"
+    ]
+  }
+}

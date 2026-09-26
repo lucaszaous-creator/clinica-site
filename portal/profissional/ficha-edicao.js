@@ -66,6 +66,6 @@ export function criarEdicaoFicha({estado,api,esc,dia,montar,executar,recibo,dial
     }
   }
   document.querySelector('#conteudo').addEventListener('click',e=>{const b=e.target.closest('[data-editar-ficha]');if(!b)return;const a=b.dataset.editarFicha,id=Number(b.dataset.id);executar(async()=>{if(a==='anamnese')editarAnamnese();else if(a==='versoes')await versoes();else if(a==='medida')medida();else if(a==='cancelar-medida')cancelarMedida(id);else if(a==='problema')problema(id);else if(a==='situacao')situacao(id);else if(a==='anexo')anexo();else if(a==='exame')exame();else if(a==='enfermagem')await enfermagem(id);else if(a==='vincular-enfermagem')await fluxo.vincular(id);else if(a==='infusao-externa')await fluxo.registrarInfusao();else if(a==='imagem')await abrirImagem(estado().ficha.paciente.id,id);else if(a==='rascunho'||a==='cancelar-rascunho')await rascunho(b.dataset.tipo,id,a==='cancelar-rascunho');});});
-  return {enfermagem};
+  return {enfermagem,registrarInfusao:fluxo.registrarInfusao};
 }
 

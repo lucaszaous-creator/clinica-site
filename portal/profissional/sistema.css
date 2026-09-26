@@ -352,3 +352,14 @@ button.acesso-rapido-item:hover{border-color:#a8b9ea;background:#f7f9ff}
 .confirmacao .historico-item p{margin:3px 0}
 .confirmacao>.rodape-nota{margin:12px 0 0;padding-top:10px;border-top:1px solid #e2e7f0}
 @media(max-width:600px){.confirmacao{padding:18px 16px}}
+
+/* A cor identifica a próxima responsabilidade na fila clínica. */
+.fila-grupo{border-radius:16px;padding:18px 20px;background:var(--superficie);box-shadow:0 4px 20px rgba(7,31,92,.05)}
+.fila-grupo[data-etapa="revisarDevolucao"]{border:1px solid var(--laranja-100);border-left:5px solid var(--laranja-600);background:#fffaf4}
+.fila-grupo[data-etapa="assinarEnfermagem"]{border:1px solid var(--ciano-100);border-left:5px solid var(--ciano-500);background:#f7fcff}
+.fila-grupo[data-etapa="assinarMedico"]{border:1px solid var(--azul-100);border-left:5px solid var(--azul-600);background:#f8faff}
+.fila-grupo[data-etapa="executar"]{border:1px solid var(--verde-100);border-left:5px solid var(--verde-600);background:#f8fdf9}
+.fila-grupo+.fila-grupo{border-top:1px solid var(--borda);padding-top:18px}
+.fila-grupo .posto-linha{background:rgba(255,255,255,.85);padding-left:16px;padding-right:16px;border-radius:10px}
+.fila-grupo .posto-linha:hover{background:#fff}
+@media(max-width:600px){.fila-grupo{padding:14px 12px}.fila-grupo .posto-linha{padding:14px 12px}}

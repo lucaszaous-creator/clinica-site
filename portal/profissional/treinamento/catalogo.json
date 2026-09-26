@@ -88,7 +88,8 @@
     "titulo": "Assinatura com SafeID",
     "grupo": "Documentos",
     "papel": "Profissional habilitado no SafeID",
-    "resumo": "Revise o PDF, assine quando o recurso estiver habilitado e confirme o arquivamento.",
+    "resumo": "Demonstração parcial: mostra a revisão e a entrada no fluxo real. A assinatura externa e o arquivamento dependem de SafeID habilitado e não são executados com dados fictícios.",
+    "demonstracao": "parcial",
     "passos": [
       {"titulo": "Revisar antes de assinar", "detalhe": "Abra o PDF e confira paciente, conteúdo, datas e papel profissional.", "tela": "Documento para assinar", "acao": "Abrir PDF"},
       {"titulo": "Assinar se habilitado", "detalhe": "Se o SafeID estiver disponível para seu perfil, escolha Assinar com SafeID e conclua o fluxo seguro.", "tela": "Assinatura", "acao": "Assinar com SafeID"},
@@ -261,6 +262,18 @@
       {"titulo": "Abrir o registro", "detalhe": "Na aba Enfermagem da ficha, localize a evolução correta e confira data, hora e situação.", "tela": "Ficha · Enfermagem", "acao": "Retificar evolução"},
       {"titulo": "Retificar com motivo", "detalhe": "Quando permitido, revise o texto, informe o motivo da retificação e salve. A versão anterior fica no histórico.", "tela": "Retificar evolução de enfermagem", "acao": "Salvar sessão"},
       {"titulo": "Vincular à sessão", "detalhe": "Para evolução avulsa elegível, escolha Vincular à sessão, selecione a sessão original e justifique o vínculo.", "tela": "Vincular evolução à sessão", "acao": "Vincular à sessão original"}
+    ]
+  },
+  {
+    "id": "devolucao-infusao",
+    "titulo": "Devolver e revisar infusão externa",
+    "grupo": "Infusões",
+    "papel": "Médico responsável e enfermagem executante",
+    "resumo": "Devolva com motivo, receba a pendência e registre uma nova versão da execução.",
+    "passos": [
+      {"titulo": "Devolver com motivo", "detalhe": "O médico responsável abre a infusão externa, escolhe Devolver à enfermagem e descreve o que precisa ser revisto. A folha anterior permanece no histórico.", "tela": "Infusão · Devolução médica", "acao": "Devolver à enfermagem"},
+      {"titulo": "Receber a pendência", "detalhe": "A enfermagem encontra o item em Devolvidas à enfermagem, abre a infusão correta e lê o motivo da devolução.", "tela": "Fila · Devolvidas à enfermagem", "acao": "Revisar devolução"},
+      {"titulo": "Criar nova versão", "detalhe": "Em Revisar devolução, confira orientação, horários e alergias; salve a nova versão. A assinatura será uma etapa posterior.", "tela": "Infusão · Nova versão", "acao": "Salvar registro e revisar assinatura"}
     ]
   }
 ]

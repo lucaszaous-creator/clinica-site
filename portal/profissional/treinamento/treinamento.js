@@ -2,6 +2,9 @@ const lista=document.querySelector('#lista-aulas');
 const busca=document.querySelector('#busca-aula');
 const filtros=document.querySelector('#filtros');
 const video=document.querySelector('#video-aula');
+const painel=document.querySelector('.aula-painel');
+const notaVideo=document.querySelector('.video-nota');
+const textoNota=notaVideo.textContent;
 let aulas=[],grupo='Todas',selecionada=null;
 
 function elemento(tag,classe,texto){
@@ -12,6 +15,12 @@ function elemento(tag,classe,texto){
 }
 function selecionar(aula){
   selecionada=aula;
+  painel.removeAttribute('data-vazio');
+  notaVideo.className='video-nota';
+  notaVideo.textContent=aula.demonstracao==='parcial'
+    ?'Demonstração parcial da interface real: a assinatura e o arquivamento no SafeID externo não foram executados com dados fictícios.'
+    :textoNota;
+  document.querySelector('#aula-duracao').textContent='Carregando duração…';
   video.pause();
   video.src=`/profissional/treinamento/videos/${aula.id}.mp4`;
   video.poster=`/profissional/treinamento/videos/${aula.id}.png`;
@@ -29,18 +38,36 @@ function selecionar(aula){
   history.replaceState(null,'',`?aula=${encodeURIComponent(aula.id)}`);
   renderLista();
 }
+function filtrarAulas(){
+  const termo=busca.value.trim().toLocaleLowerCase('pt-BR');
+  return aulas.filter(a=>(grupo==='Todas'||a.grupo===grupo)&&(!termo||[a.titulo,a.resumo,a.papel,...a.passos.map(p=>p.titulo)].join(' ').toLocaleLowerCase('pt-BR').includes(termo)));
+}
+function atualizarResultados(){
+  const visiveis=filtrarAulas();
+  if(!visiveis.includes(selecionada)){
+    if(visiveis.length){selecionar(visiveis[0]);return;}
+    selecionada=null;
+    video.pause();video.removeAttribute('src');video.removeAttribute('poster');video.load();
+    painel.setAttribute('data-vazio','');
+    document.querySelector('#aula-grupo').textContent='Busca de aulas';
+    document.querySelector('#aula-numero').textContent='';
+    document.querySelector('#aula-titulo').textContent='Nenhuma aula encontrada';
+    document.querySelector('#aula-resumo').textContent='Tente outro termo ou escolha um filtro diferente.';
+    document.querySelector('#aula-passos').replaceChildren();
+    history.replaceState(null,'',location.pathname);
+  }
+  renderLista(visiveis);
+}
 function renderFiltros(){
   const grupos=['Todas',...new Set(aulas.map(a=>a.grupo))];
   filtros.replaceChildren(...grupos.map(g=>{
     const b=elemento('button','filtro',g);
     b.type='button';b.setAttribute('aria-pressed',String(grupo===g));
-    b.onclick=()=>{grupo=g;renderFiltros();renderLista();};
+    b.onclick=()=>{grupo=g;renderFiltros();atualizarResultados();};
     return b;
   }));
 }
-function renderLista(){
-  const termo=busca.value.trim().toLocaleLowerCase('pt-BR');
-  const visiveis=aulas.filter(a=>(grupo==='Todas'||a.grupo===grupo)&&(!termo||[a.titulo,a.resumo,a.papel,...a.passos.map(p=>p.titulo)].join(' ').toLocaleLowerCase('pt-BR').includes(termo)));
+function renderLista(visiveis=filtrarAulas()){
   if(!visiveis.length){lista.replaceChildren(elemento('p','lista-vazia','Nenhuma aula encontrada. Tente outro termo.'));return;}
   lista.replaceChildren(...visiveis.map(a=>{
     const b=elemento('button','aula-item');
@@ -53,8 +80,9 @@ function renderLista(){
     return b;
   }));
 }
-busca.addEventListener('input',renderLista);
-video.addEventListener('error',()=>{const erro=elemento('p','video-erro','Este vídeo não pôde ser carregado. Atualize a página ou contate o suporte da clínica.');document.querySelector('.video-nota').replaceWith(erro);},{once:true});
+busca.addEventListener('input',atualizarResultados);
+video.addEventListener('error',()=>{if(!selecionada)return;notaVideo.className='video-erro';notaVideo.textContent='Este vídeo não pôde ser carregado. Atualize a página ou contate o suporte da clínica.';});
+video.addEventListener('loadedmetadata',()=>{if(!selecionada||!Number.isFinite(video.duration))return;const segundos=Math.round(video.duration);document.querySelector('#aula-duracao').textContent=`${Math.floor(segundos/60)}:${String(segundos%60).padStart(2,'0')} min`;});
 try{
   const resposta=await fetch('/profissional/treinamento/catalogo.json',{cache:'no-store'});
   if(!resposta.ok)throw new Error('Catálogo indisponível');

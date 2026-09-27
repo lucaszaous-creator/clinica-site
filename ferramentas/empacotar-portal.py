@@ -33,5 +33,6 @@ manifesto = {
     "alteracoes_locais": bool(subprocess.check_output(["git", "status", "--porcelain", "--", "portal"], cwd=raiz, text=True).strip()),
     "arquivos": hashes,
 }
-(destino / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=2), encoding="utf-8")
+manifesto_privado = artefatos / "portal-release-manifesto.json"
+manifesto_privado.write_text(json.dumps(manifesto, ensure_ascii=False, indent=2), encoding="utf-8")
 print("Portal empacotado em", destino)

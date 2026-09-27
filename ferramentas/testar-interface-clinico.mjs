@@ -17,14 +17,16 @@ const server=createServer(async(req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch();const context=await browser.newContext({viewport:{width:820,height:1180},hasTouch:true});const page=await context.newPage();
 await page.clock.install();
-let modo='entrada',contexto='sessao-ficticia',perderResposta=true,sessaoConsultas=0,salvos=[],documentoEnviado;
-let bloquearRevalidacao=false,liberarRevalidacao;
+let modo='entrada',contexto='sessao-ficticia',perderResposta=true,sessaoConsultas=0,atividadePings=0,saidas=0,salvos=[],documentoEnviado;
+let bloquearRevalidacao=false,liberarRevalidacao,bloquearAtividade=false,liberarAtividade;
 let materiaisConsultas=0,materiaisEnviados=[],perderMateriais=true,registroMaterial=null;
 const erros=[],rastros=[];page.on('pageerror',e=>{erros.push(e.message);console.error('Erro de página:',e.message);});page.on('console',m=>{if(m.type()==='error')console.error('Console:',m.text());if(m.text().includes(ataque))rastros.push(m.text());});page.on('requestfailed',r=>console.error('Requisição falhou:',r.url(),r.failure()?.errorText));
 await page.route('**/api/**',async route=>{
   const req=route.request(),url=new URL(req.url());let json={};const body=req.method()==='POST'?req.postDataJSON():null;
   if(url.pathname==='/api/sessao'){sessaoConsultas++;if(bloquearRevalidacao)await new Promise(resolve=>liberarRevalidacao=resolve);json={csrf:'ficticio',modo,contexto,demo:true,atendimento:modo==='equipe',coleta:true};}
   else if(url.pathname==='/api/entrar')modo='equipe';
+  else if(url.pathname==='/api/sair'){saidas++;modo='entrada';}
+  else if(url.pathname==='/api/clinico/atividade'){atividadePings++;assert.equal(req.headers()['x-csrf-token'],'ficticio');if(bloquearAtividade)await new Promise(resolve=>liberarAtividade=resolve);}
   else if(url.pathname==='/api/clinico/acesso')json={nome:'Profissional fictícia'};
   else if(url.pathname==='/api/clinico/safeid')json={habilitado:false};
   else if(url.pathname==='/api/posto/modelos-documento')json=[{id:1,nome:'Modelo fictício',tipo:'Receita',corpo:'Texto de modelo fictício',itens:[]}];
@@ -153,7 +155,12 @@ try{
   assert.equal(await page.getByLabel('Diluente',{exact:true}).inputValue(),'SF 0,9%');assert.equal(await page.getByLabel('Tempo de infusão').inputValue(),'1h');await responsivo();await acessivel();
   await page.getByRole('button',{name:'Emitir documento',exact:true}).click();await page.locator('[data-acao=abrir-pdf][data-tipo=infusao][data-id="9"]').waitFor();
   assert.equal(documentoEnviado.tipo,'infusao');assert.equal(documentoEnviado.via,0);assert.equal(documentoEnviado.texto,'Texto fictício\nSegunda linha');assert.equal(await page.getByRole('button',{name:'Assinar com SafeID'}).isDisabled(),true);
+  bloquearAtividade=true;await page.clock.fastForward(45001);
   await page.getByRole('button',{name:'Salvar e concluir atendimento',exact:true}).click();
+  for(let i=0;i<30&&!liberarAtividade;i++)await new Promise(r=>setTimeout(r,100));
+  assert.equal(typeof liberarAtividade,'function','Gesto real solicita renovação de atividade');
+  assert.equal(salvos.length,0,'POST clínico aguarda confirmação da atividade');
+  liberarAtividade();bloquearAtividade=false;
   await page.getByText(/Não foi possível confirmar o envio/).waitFor();
   await page.getByRole('button',{name:'Salvar e concluir atendimento',exact:true}).click();
   await page.getByText('Sessão salva e concluída. 1 guia(s) aplicável(is).',{exact:true}).waitFor();
@@ -166,7 +173,9 @@ try{
   assert.equal(registro.agendamento.finalizado,true);
   // Liberação explícita; somente uma ação separada abre os materiais da sessão concluída.
   registro.materiaisHabilitados=true;
+  const pingsAntesRefresh=atividadePings;
   await page.reload();await page.getByRole('button',{name:'Ver atendimento'}).click();
+  assert.ok(atividadePings>pingsAntesRefresh,'Primeiro gesto após refresh confirma prazo clínico no servidor');
   await page.getByRole('button',{name:'Registrar materiais',exact:true}).click();
   const modal=page.getByRole('dialog');
   await modal.getByRole('button',{name:'Fechar',exact:true}).first().click();
@@ -205,6 +214,19 @@ try{
   assert.equal(salvos.at(-1).houveEnfermagem,null);assert.equal(salvos.at(-1).concluirAoSalvar,true);assert.equal(registro.agendamento.finalizado,true);await page.getByText(registro.pendenciaConclusao,{exact:true}).waitFor();
   modo='paciente';await alternar();await page.getByRole('button',{name:'Entrar no consultório'}).waitFor();
   assert.equal(await page.getByText(registro.paciente.nome,{exact:true}).count(),0);assert.equal(await page.locator('textarea').count(),0);assert.equal(await page.locator('canvas').count(),0);
+  assert.ok(atividadePings>0,'Gesto real renova a atividade clínica pela rota dedicada');
+  modo='entrada';await page.getByLabel('Usuário',{exact:true}).fill('profissional.ficticia');await page.getByLabel('Senha',{exact:true}).fill('senha-ficticia');await page.getByRole('button',{name:'Entrar no consultório'}).click();
+  await page.getByRole('button',{name:'Ver atendimento'}).waitFor();
+  await page.clock.fastForward(14*60*1000);
+  await page.evaluate(()=>{const outraAba=new BroadcastChannel('clinica-tablet-bloqueio');outraAba.postMessage({tipo:'atividade'});outraAba.close();});
+  await new Promise(r=>setTimeout(r,100));
+  await page.clock.fastForward(60000);
+  assert.equal(saidas,0,'Atividade de outra aba impede saída indevida desta aba');
+  await page.clock.fastForward(900001);
+  await page.getByText('Sessão encerrada por inatividade. Entre novamente.',{exact:true}).waitFor();
+  assert.equal(saidas,1,'Timeout revoga a sessão no backend');
+  await page.reload();await page.getByRole('button',{name:'Entrar no consultório'}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Atender'}).count(),0,'Refresh após timeout não reabre prontuário');
   assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);assert.deepEqual(erros,[]);assert.deepEqual(rastros,[]);
   console.log('Consultório: cópia, mapa, modelo, emissão, reenvio, conclusão, privacidade, 320–1180 px, fonte 200% e WCAG passaram.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}

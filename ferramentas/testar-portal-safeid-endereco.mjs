@@ -23,6 +23,7 @@ await page.route('**/api/**',async route=>{
   let json={};
   if(p==='/api/sessao')json={csrf:'ficticio',modo:'equipe',contexto:'teste',demo:true,atendimento:true,coleta:false};
   else if(p==='/api/clinico/acesso')json={nome:'Profissional fictício',atender:true,prescrever:true};
+  else if(p==='/api/clinico/atividade')json={};
   else if(p==='/api/clinico/safeid')json={habilitado:true};
   else if(p==='/api/posto/pendencias')json={sessoes:[],documentos:[],recepcao:[]};
   else if(p==='/api/posto/infusoes')json={pagina:0,mais:false,total:0,itens:[]};

@@ -40,6 +40,7 @@ await page.route('**/api/**',async route=>{
   if(p==='/api/sessao')resposta={csrf:'demo-local',modo,contexto:'treinamento-local',demo:true,atendimento:modo==='equipe',coleta:true};
   else if(p==='/api/entrar'){modo='equipe';resposta={};}
   else if(p==='/api/sair'){modo='entrada';resposta={};}
+  else if(p==='/api/clinico/atividade')resposta={};
   else if(p==='/api/clinico/acesso')resposta={nome:papel==='medico'?'Dr. Modelo':'Enf. Exemplo',atender:papel==='medico',prescrever:papel==='medico',enfermagem:papel==='enfermagem',sessoesEnfermagem:papel==='enfermagem',modalidades:[{codigo:4,nome:'Consulta'}]};
   else if(p==='/api/clinico/safeid')resposta={habilitado:safeid};
   else if(p==='/api/clinico/dia')resposta={profissional:'Dr. Modelo',horarios:[{id:201,pacienteId:101,nome:paciente.nome,nascimento:paciente.dataNascimento,dataHora:'2026-09-26T09:00:00',modalidade:'Consulta',finalizado:atendimento.agendamento.finalizado===true}]};

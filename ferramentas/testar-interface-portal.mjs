@@ -12,7 +12,7 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch();const page=await browser.newPage({viewport:{width:820,height:1180},hasTouch:true});
-let modo='entrada',enviada=false,arquivada=false,submissao,contexto='sessao-1',semRede=false,sessoes=0;
+let modo='entrada',enviada=false,arquivada=false,submissao,contexto='sessao-1',semRede=false,sessoes=0,entradas=0,bloquearEntrada=true,liberarEntrada;
 const ataque='<img src=x onerror="window.__injecaoPortal=1">';
 const paciente={id:1,nome:'Paciente de teste '+ataque,nascimento:'1980-01-15',modelos:[{id:1,nome:'TCLE '+ataque,diario:false,coberto:false}],documentos:[],termos:[{modeloId:1,nome:'TCLE '+ataque,diario:false,estado:'pendente'}]};
 const documento={documentoId:1,nome:paciente.nome,nascimento:paciente.nascimento,numero:'TESTE/1',titulo:'TCLE '+ataque,corpo:'Texto fictício '+ataque,itens:[{ordem:1,descricao:'Você tem alguma alergia conhecida? '+ataque,codigo:'ALERGIAS_TABLET',detalhe:'Responda Sim ou Não.'}]};
@@ -20,7 +20,7 @@ const erros=[],rastros=[];page.on('pageerror',e=>erros.push(e.message));page.on(
 await page.route('**/api/**',async route=>{
   const url=new URL(route.request().url());let json={};
   if(url.pathname==='/api/sessao'){sessoes++;if(semRede){await route.abort();return;}json={csrf:'teste',modo,demo:true,contexto};}
-  else if(url.pathname==='/api/entrar')modo='equipe';
+  else if(url.pathname==='/api/entrar'){entradas++;if(bloquearEntrada)await new Promise(resolve=>liberarEntrada=resolve);modo='equipe';}
   else if(url.pathname==='/api/dia')json={data:'2026-09-15',pacientes:[{...paciente,pacienteId:1,horario:'2026-09-15T09:00:00'}]};
   else if(url.pathname==='/api/pacientes/1')json=paciente;
   else if(url.pathname==='/api/pacientes')json=[paciente];
@@ -43,6 +43,12 @@ async function alternar(){
 try {
   await page.goto(`http://127.0.0.1:${server.address().port}`);await page.locator('#login').waitFor();await largura();
   await page.getByLabel('Usuário',{exact:true}).fill('demo');await page.getByLabel('Senha',{exact:true}).fill('ficticia');await page.getByRole('button',{name:'Entrar com segurança'}).click();
+  for(let i=0;i<30&&!liberarEntrada;i++)await new Promise(r=>setTimeout(r,100));
+  assert.equal(typeof liberarEntrada,'function','Primeiro envio iniciado');
+  assert.equal(await page.locator('#login').getAttribute('aria-busy'),'true','Formulário bloqueado durante envio');
+  await page.locator('#login').evaluate(form=>form.requestSubmit());
+  assert.equal(entradas,1,'Outro submit do mesmo formulário não duplica o envio');
+  liberarEntrada();bloquearEntrada=false;
   await page.locator('[data-paciente]').waitFor();await largura();
   assert.equal(await page.locator('img[src="x"]').count(),0,'Nome e termo devem ser texto, sem elemento injetado');
   await page.getByLabel('Buscar paciente').fill('Paciente');await page.getByRole('button',{name:'Buscar',exact:true}).click();await page.getByRole('heading',{name:'Resultado da busca'}).waitFor();

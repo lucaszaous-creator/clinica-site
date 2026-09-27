@@ -5,6 +5,7 @@ const rotulo = {pendente:'Aguardando assinatura',preparado:'Aguardando assinatur
 const momento = value => value ? new Date(value).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'}) : '';
 const tom = estado => ['arquivado','assinado'].includes(estado)?'sucesso':['recebido','finalizando','falha'].includes(estado)?'atencao':'pendente';
 let csrf, sessao, timer, prazoTimer, geracao = 0, vista = 0, retorno = 0, pagina = '', coletas = [], assinatura = null, atualizarPainel = null;
+const enviosAtivos = new WeakSet();
 const protecao=document.querySelector('#protecao');
 const canal = 'BroadcastChannel' in window ? new BroadcastChannel('clinica-tablet-bloqueio') : null;
 function aviso(text) { const el = document.querySelector('#erro'); if(el){el.textContent = text; el.scrollIntoView({block:'nearest'});} }
@@ -21,7 +22,23 @@ async function api(path, body) {
   }
   return response.status===204 ? null : response.json().catch(()=>null);
 }
-function executar(action) { return async event => {event?.preventDefault();const botao=event?.submitter || (event?.currentTarget?.tagName==='BUTTON' ? event.currentTarget:null);if(botao)botao.disabled=true;try{aviso('');await action(event);}catch(e){aviso(e.message);}finally{if(botao?.isConnected)botao.disabled=false;} }; }
+function executar(action) { return async event => {
+  event?.preventDefault();
+  const botao=event?.submitter || (event?.currentTarget?.tagName==='BUTTON' ? event.currentTarget:null);
+  const form=event?.currentTarget?.tagName==='FORM' ? event.currentTarget : botao?.form;
+  const alvo=form||botao;
+  if(alvo&&enviosAtivos.has(alvo))return;
+  if(alvo)enviosAtivos.add(alvo);
+  const botoes=form?[...document.querySelectorAll('button')].filter(b=>b.form===form&&b.type==='submit'):botao?[botao]:[];
+  const desabilitados=botoes.map(b=>[b,b.disabled]);
+  for(const b of botoes)b.disabled=true;
+  if(form)form.setAttribute('aria-busy','true');
+  try{aviso('');await action(event);}catch(e){aviso(e.message);}finally{
+    if(alvo)enviosAtivos.delete(alvo);
+    if(form?.isConnected)form.removeAttribute('aria-busy');
+    for(const [b,desabilitado] of desabilitados)if(b.isConnected)b.disabled=desabilitado;
+  }
+}; }
 function avisarBloqueio(){canal?.postMessage('revalidar');}
 async function iniciar(forcarEntrada=false) {
   const minha=++geracao;clearTimeout(timer);assinatura=null;coletas=[];

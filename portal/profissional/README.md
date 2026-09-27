@@ -76,6 +76,13 @@ Sem Analytics, fontes externas, service worker, cache de prontuário, localStora
 ou sessionStorage. O rascunho existe em memória até Salvar evolução. Mudanças de
 visibilidade escondem os dados e revalidam a sessão. A entrega ao paciente no
 portal bloqueia o consultório, inclusive nas outras abas. Inatividade exige login.
+O consultório envia `POST /api/clinico/atividade` após interação real de teclado ou
+ponteiro (no máximo a cada 45 segundos) e aguarda a resposta antes de gravar dados
+clínicos. Leituras e verificações automáticas não renovam o prazo. Após 15 minutos
+sem interação, chama `POST /api/sair`, limpa a tela e exige nova entrada; a API
+também deve expirar a atividade clínica nesse prazo para proteger o refresh quando
+a rede falhar. As abas do mesmo navegador compartilham apenas o sinal de atividade,
+sem transmitir dados clínicos.
 
 PDF.js é empacotado localmente, com versão travada no package-lock e licença
 Apache 2.0. `npm ci` e `python ferramentas/preparar-pdf-portal.py` preparam os

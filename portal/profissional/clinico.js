@@ -13,7 +13,7 @@ const nomes={AcupunturaSimples:'Acupuntura',AcupunturaComEletro:'Acupuntura e el
 const campos=[['queixaPrincipal','Queixa principal'],['historiaDoencaAtual','História da doença atual'],['exameFisico','Exame físico'],['hipoteseDiagnostica','Hipótese diagnóstica'],['conduta','Conduta'],['orientacoes','Orientações'],['planoTerapeutico','Plano terapêutico']];
 const tecnicas=['Agulha','Eletroacupuntura','Moxa','Ventosa','Auriculoterapia','Laser','Outra'];
 let estado={sessao:null,csrf:null,data:hoje(),pagina:'entrada',registro:null,rascunho:null,aba:'evolucao',alterado:false,ocupado:false,safeid:false};
-let geracao=0,ocultarTimer,inatividade,ultimaInteracao=Date.now(),pdfAberto=null,revisaoAcesso=0;const envios=new Map();
+let geracao=0,ocultarTimer,inatividade,ultimaInteracao=Date.now(),ultimaMensagemAtividade=0,ultimoPing=Date.now(),ultimaTentativaPing=0,pingPendente=null,erroPing=null,pdfAberto=null,revisaoAcesso=0;const envios=new Map();
 const canal='BroadcastChannel'in window?new BroadcastChannel('clinica-tablet-bloqueio'):null;
 const erroHTML='<p id="erro" class="erro" role="alert"></p>';
 function avisar(t){const e=dialog.open?dialog.querySelector('#erro-dialogo'):document.querySelector('#erro');if(e)e.textContent=t;}
@@ -37,7 +37,7 @@ navAreas.addEventListener('focusin',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu-aberto')){fecharMenuAreas();menuAreas.focus();}});
 matchMedia('(max-width: 600px)').addEventListener('change',fecharMenuAreas);
-function limpar(){geracao++;limparPdf();posto.limparContadores();clearTimeout(ocultarTimer);ocultarTimer=undefined;const mensagem=document.querySelector('#mensagem');mensagem.textContent='';mensagem.hidden=true;estado.registro=null;estado.rascunho=null;estado.ficha=null;estado.infusao=null;estado.alterado=false;envios.clear();if(dialog.open)dialog.close();dialog.replaceChildren();}
+function limpar(){geracao++;clearTimeout(inatividade);inatividade=undefined;pingPendente=null;erroPing=null;ultimaTentativaPing=0;limparPdf();posto.limparContadores();clearTimeout(ocultarTimer);ocultarTimer=undefined;const mensagem=document.querySelector('#mensagem');mensagem.textContent='';mensagem.hidden=true;estado.registro=null;estado.rascunho=null;estado.ficha=null;estado.infusao=null;estado.alterado=false;envios.clear();if(dialog.open)dialog.close();dialog.replaceChildren();}
 function atualizarSelecaoNavegacao(){
   const pagina=estado.pagina;
   const selecionado=({agenda:'meu-dia',atendimento:'meu-dia','sessoes-enfermagem':'nav-enfermagem',infusoes:'nav-infusoes',infusao:'nav-infusoes',pendencias:'nav-pendencias',documentos:'nav-documentos',pacientes:'nav-pacientes',ficha:'nav-pacientes',modelos:'nav-modelos'})[pagina];
@@ -50,6 +50,10 @@ function montar(html){fecharMenuAreas();main.innerHTML=html;atualizarSelecaoNave
 function proteger(t='Conferindo seu acesso…'){document.body.classList.add('protegido');shield.hidden=false;document.querySelector('#texto-protecao').textContent=t;}
 function desproteger(){document.body.classList.remove('protegido');shield.hidden=true;}
 async function api(path,body){
+  if(body!==undefined&&path!=='/clinico/atividade'&&/^\/(clinico|posto)\//.test(path)&&estado.pagina!=='entrada'){
+    if(pingPendente)await pingPendente;
+    if(erroPing&&Date.now()-ultimaTentativaPing<45000)throw erroPing;
+  }
   const g=geracao;let r;
   try{r=await fetch('/api'+path,{method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:body===undefined?{}:{'Content-Type':'application/json','X-CSRF-TOKEN':estado.csrf},body:body===undefined?undefined:JSON.stringify(body)});}
   catch{throw new Error('Não foi possível confirmar o envio. Confira a conexão e tente novamente; o mesmo envio será reutilizado.');}
@@ -57,6 +61,17 @@ async function api(path,body){
   const data=r.status===204?null:await r.json().catch(()=>null);
   if(!r.ok){if(r.status===401||r.status===403){limpar();entrada();desproteger();}throw new Error(data?.erro||(r.status===429?'Aguarde um minuto antes de tentar novamente.':'Não foi possível concluir. Tente novamente.'));}
   return data;
+}
+function renovarAtividade(){
+  if(estado.pagina==='entrada'||!estado.csrf||Date.now()-ultimoPing<45000)return pingPendente||Promise.resolve();
+  if(pingPendente)return pingPendente;
+  if(erroPing&&Date.now()-ultimaTentativaPing<45000)return Promise.reject(erroPing);
+  ultimaTentativaPing=Date.now();
+  const minhaGeracao=geracao;
+  const pedido=api('/clinico/atividade',{}).then(()=>{if(geracao===minhaGeracao){ultimoPing=Date.now();erroPing=null;}},e=>{if(geracao===minhaGeracao)erroPing=e;throw e;});
+  pingPendente=pedido;
+  pedido.finally(()=>{if(pingPendente===pedido)pingPendente=null;}).catch(()=>{});
+  return pedido;
 }
 async function executar(fn){if(estado.ocupado)return;estado.ocupado=true;avisar('');try{await fn();}catch(e){avisar(e.message);}finally{estado.ocupado=false;}}
 function recibo(chave,body){const texto=JSON.stringify(body),anterior=envios.get(chave);if(anterior?.texto===texto)return anterior.pedido;const pedido={...body,idempotencia:crypto.randomUUID()};envios.set(chave,{texto,pedido});return pedido;}
@@ -73,7 +88,7 @@ async function iniciar(){
   estado.safeid=(await api('/clinico/safeid')).habilitado;
   const assinatura=new URL(location.href).searchParams.get('assinatura');
   if(assinatura){history.replaceState(null,'',location.pathname);await retomarAssinatura(assinatura);}
-  else if(estado.permissoes.sessoesEnfermagem)await posto.sessoesEnfermagem();else if(estado.permissoes.enfermagem&&!estado.permissoes.atender)await posto.fila();else await agenda();posto.nav();atividade();
+  else if(estado.permissoes.sessoesEnfermagem)await posto.sessoesEnfermagem();else if(estado.permissoes.enfermagem&&!estado.permissoes.atender)await posto.fila();else await agenda();posto.nav();ultimoPing=0;atividade();
 }
 const iconesAtalho={
   fila:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2.8 4.1 6 7.2 6 11a6 6 0 0 1-12 0c0-3.8 3.2-6.9 6-11Z"/><path d="M9 16a3 3 0 0 0 3 3"/></svg>',
@@ -331,11 +346,34 @@ async function revalidar(exibirProtecao=true){
     else proteger(e.message);
   }
 }
-function atividade(){ultimaInteracao=Date.now();clearTimeout(inatividade);if(estado.pagina!=='entrada')inatividade=setTimeout(()=>{limpar();entrada();proteger('Por segurança, entre novamente após o período sem atividade.');},900000);}
-['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,atividade,{passive:true}));
+async function encerrarPorInatividade(){
+  if(estado.pagina==='entrada')return;
+  if(Date.now()-ultimaInteracao<900000){atividade();return;}
+  const token=estado.csrf,controle=new AbortController();
+  const prazo=setTimeout(()=>controle.abort(),8000);
+  const revogacao=fetch('/api/sair',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':token},body:'{}',signal:controle.signal}).catch(()=>null);
+  proteger('Encerrando a sessão por inatividade…');
+  limpar();entrada();proteger('Sua sessão foi encerrada por inatividade. Entre novamente.');
+  canal?.postMessage('revalidar');
+  const minhaGeracao=geracao;
+  const resposta=await revogacao;clearTimeout(prazo);canal?.postMessage('revalidar');
+  if(geracao!==minhaGeracao||estado.pagina!=='entrada')return;
+  desproteger();
+  avisar(resposta?.ok||[401,403].includes(resposta?.status)?'Sessão encerrada por inatividade. Entre novamente.':'Não foi possível confirmar a saída pela rede. Entre novamente antes de continuar.');
+}
+function atividade(interacao=false){
+  ultimaInteracao=Date.now();clearTimeout(inatividade);
+  if(estado.pagina==='entrada')return;
+  inatividade=setTimeout(encerrarPorInatividade,900000);
+  if(interacao){
+    if(Date.now()-ultimaMensagemAtividade>=30000){ultimaMensagemAtividade=Date.now();canal?.postMessage({tipo:'atividade'});}
+    renovarAtividade().catch(()=>{});
+  }
+}
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(e.isTrusted)atividade(true);},{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){revisaoAcesso++;proteger();}else revalidar();});
 window.addEventListener('pageshow',e=>{if(e.persisted)revalidar();});
-canal?.addEventListener('message',()=>revalidar());
+canal?.addEventListener('message',e=>{if(e.data?.tipo==='atividade')atividade();else revalidar();});
 document.querySelector('#retomar').onclick=()=>revalidar();
 window.addEventListener('beforeunload',e=>{if(estado.alterado){e.preventDefault();e.returnValue='';}});
 // Renova apenas enquanto o profissional está usando a tela visível.

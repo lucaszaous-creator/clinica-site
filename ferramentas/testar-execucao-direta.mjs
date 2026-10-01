@@ -16,15 +16,25 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromiu
 try{
  const page=await browser.newPage({viewport:{width:1120,height:1100}});await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('[data-hora-item="1"]').waitFor();
  assert.equal(await page.locator('[data-direta]:checked').count(),0);
+ for(const opcao of ['1','2']){
+  await page.locator('[data-direta="2"][value="'+opcao+'"]').click();
+  assert.equal(await page.locator('#direta-justificativa').isVisible(),true,'ambas as negativas abrem justificativa mesmo antes de preencher horário');
+  assert.equal(await page.locator('#direta-justificativa').getAttribute('required'),'');
+  assert.equal(await page.evaluate(()=>envios.length),0);
+  await page.locator('[data-fechar]').click();
+ }
+
  await page.locator('[data-direta="1"][value="0"]').click();await page.waitForFunction(()=>window.erros.length===1);assert.equal(await page.evaluate(()=>envios.length),0);
  await page.locator('[data-hora-item="1"]').fill('10:15');assert.equal(await page.locator('[data-hora-item="2"]').inputValue(),'10:15');assert.equal(await page.locator('[data-hora-item="3"]').inputValue(),'10:15');
- assert.equal(await page.locator('[data-hora-item="2"]').getAttribute('readonly'),'');await page.locator('[data-hora-item="1"]').fill('10:16');assert.equal(await page.locator('[data-hora-item="2"]').inputValue(),'10:16');assert.equal(await page.locator('[data-hora-item="3"]').inputValue(),'10:16');
+ assert.equal(await page.locator('[data-hora-item="2"]').getAttribute('readonly'),null);await page.locator('[data-hora-item="1"]').fill('10:16');assert.equal(await page.locator('[data-hora-item="2"]').inputValue(),'10:16');assert.equal(await page.locator('[data-hora-item="3"]').inputValue(),'10:16');
  await page.locator('#direta-conferida').check();await page.locator('#mensagem').evaluate(e=>e.textContent='');await mkdir('artifacts',{recursive:true});await page.screenshot({path:'artifacts/proposta-execucao.png',fullPage:true});
  await page.locator('[data-direta="2"][value="2"]').click();await page.locator('#direta-justificativa').fill('Não foi possível obter acesso para este item.');await page.screenshot({path:'artifacts/proposta-justificativa.png',fullPage:true});
  assert.equal(await page.evaluate(()=>envios.length),0);await page.locator('[data-fechar]').click();assert.equal(await page.evaluate(()=>envios.length),0);
  await page.locator('[data-direta="2"][value="2"]').click();await page.locator('#direta-salvar').click();await page.waitForFunction(()=>window.erros.length===2);assert.equal(await page.evaluate(()=>envios.length),0);
  await page.locator('#direta-justificativa').fill('Acesso indisponível');await page.locator('#direta-salvar').click();await page.waitForFunction(()=>envios.length===1);assert.deepEqual(await page.evaluate(()=>({s:envios[0].situacao,h:envios[0].hora,j:envios[0].justificativa})),{s:2,h:'10:16:00',j:'Acesso indisponível'});
- await page.locator('[data-direta="1"][value="0"]').click();await page.waitForFunction(()=>envios.length===2);assert.equal(await page.evaluate(()=>envios[1].situacao),0);
+ await page.locator('[data-hora-item="1"]').fill('10:23');
+ await page.locator('[data-direta="1"][value="0"]').click();await page.waitForFunction(()=>envios.length===2);
+ assert.equal(await page.evaluate(()=>envios[1].hora),'10:23:00');assert.equal(await page.evaluate(()=>envios[1].situacao),0);
  await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'artifacts/proposta-execucao-celular.png',fullPage:true});
  console.log('Execução direta: horários, confirmação, justificativa, cancelamento, envio e responsividade aprovados.');
 }finally{await browser.close();server.close();}
